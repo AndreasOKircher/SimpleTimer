@@ -108,7 +108,7 @@
   var state = "idle";      // idle | running | paused | done
   var startAt = 0;         // Date.now()-Zeitpunkt, zu dem "Zeit 0" lag
   var pausedElapsed = 0;   // verstrichene ms beim Anhalten
-  var lastPhase = -1;      // 0 = Countdown, 1..30 = Belastung/Pause
+  var lastPhase = -1;      // 0 = Countdown, ungerade = Belastung, gerade = Pause
   var lastTick = 99;       // zuletzt getickte Countdown-Sekunde
   var timer = null, wakeLock = null;
 
@@ -189,7 +189,7 @@
       remaining = PREP - e; round = 0;
       elFill.style.width = "0%"; elTotal.textContent = "Gesamt " + fmt(TOTAL);
     } else {
-      round = Math.floor(t / ROUND_MS);              // 0..14
+      round = Math.floor(t / ROUND_MS);
       var inRound = t - round * ROUND_MS, working = inRound < WORK;
       cls = working ? "work" : "rest";
       label = working ? "Belastung" : "Pause";
@@ -291,6 +291,11 @@
   document.addEventListener("dblclick", function (e) { e.preventDefault(); });
 
   applyCfg(); showCfg(); render(); updateButtons();
+
+  // ---------- Offline: Service Worker anmelden ----------
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
 })();
 </script>
 </body>
